@@ -41,6 +41,7 @@ the vanilla SQLAlchemy dialects, but will disable a few PostgreSQL specifics.
 
 - ``postgresql+psycopg``: Accept non-conforming server version responses.
 - ``postgresql+psycopg``: Don't issue ``SHOW STANDARD_CONFORMING_STRINGS`` inquiry.
+- ``postgresql+psycopg``: Optionally disable transaction-control statements.
 - ``postgresql+asyncpg``: Don't strictly expect JSON and JSONB codecs.
 
 
@@ -73,6 +74,32 @@ They can be used within SQLAlchemy database URL identifiers as usual.
     create_async_engine(
         url="postgresql+asyncpg_relaxed://crate@localhost/acme",
         isolation_level="AUTOCOMMIT")
+
+The examples above use ``isolation_level="AUTOCOMMIT"`` because databases like
+CrateDB do not support transaction control and reject ``ROLLBACK``. As an
+alternative, the psycopg dialects accept a ``disable_transaction_control``
+option, which selects SQLAlchemy's ``AUTOCOMMIT`` isolation level for the
+connection:
+
+.. code-block:: python
+
+    # As an engine option
+    create_engine(
+        url="postgresql+psycopg_relaxed://crate@localhost/acme",
+        disable_transaction_control=True,
+        use_native_hstore=False)
+
+    # Or as a URL parameter
+    create_engine(
+        url="postgresql+psycopg_relaxed://crate@localhost/acme"
+            "?disable_transaction_control=true",
+        use_native_hstore=False)
+
+The URL parameter is consumed by the dialect and is not forwarded to psycopg.
+If both forms are used, the URL parameter takes precedence. The option is
+opt-in; the default behavior is unchanged. It is available for the psycopg
+dialects only. With CrateDB, the asyncpg dialect still requires
+``isolation_level="AUTOCOMMIT"``.
 
 
 *****
