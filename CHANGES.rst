@@ -5,6 +5,8 @@ Changelog
 
 in progress
 ===========
+- psycopg: Add opt-in ``disable_transaction_control`` option to omit
+  transaction-control statements for databases like CrateDB.
 
 2026-01-06 0.1.2
 ================
